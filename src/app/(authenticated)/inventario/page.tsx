@@ -159,7 +159,68 @@ export default function InventarioPage() {
             ) : (
                 <Card>
                     <CardContent className="p-0">
-                        <div className="overflow-x-auto">
+                        {/* Mobile View (Cards) */}
+                        <div className="grid grid-cols-1 gap-4 p-4 md:hidden">
+                            {products.map((product) => {
+                                const isLow = product.current_stock <= product.minimum_stock;
+                                const isOut = product.current_stock === 0;
+                                const margin = product.sale_price > 0 && product.cost_price > 0
+                                    ? (((product.sale_price - product.cost_price) / product.sale_price) * 100).toFixed(0)
+                                    : null;
+
+                                return (
+                                    <div key={product.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-sm relative pr-10">
+                                        <div className="absolute right-2 top-2">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                onClick={() => { setEditingProduct(product); setFormOpen(true); }}
+                                            >
+                                                <Edit className="h-4 w-4 text-muted-foreground" />
+                                            </Button>
+                                        </div>
+
+                                        <div className="space-y-1">
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <span className="font-semibold text-base">{product.name}</span>
+                                                {isOut && <Badge variant="danger" className="text-[10px] h-5">Agotado</Badge>}
+                                                {isLow && !isOut && <Badge variant="warning" className="text-[10px] h-5">Bajo</Badge>}
+                                            </div>
+                                            <p className="text-xs text-muted-foreground">{CATEGORY_LABELS[product.category] || product.category}</p>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-4 text-sm mt-2">
+                                            <div className="flex flex-col">
+                                                <span className="text-muted-foreground text-xs mb-1">Stock Actual</span>
+                                                <span className={cn('font-semibold', isOut ? 'text-vetred-600' : isLow ? 'text-vetorange-600' : '')}>
+                                                    {product.current_stock} {product.unit_of_measure}
+                                                </span>
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <span className="text-muted-foreground text-xs mb-1">Stock Mín.</span>
+                                                <span>{product.minimum_stock}</span>
+                                            </div>
+
+                                            {canSeePrices && (
+                                                <>
+                                                    <div className="flex flex-col">
+                                                        <span className="text-muted-foreground text-xs mb-1">Precio Compra</span>
+                                                        <span>{formatCurrency(product.cost_price)}</span>
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <span className="text-muted-foreground text-xs mb-1">Precio Venta</span>
+                                                        <span className="font-medium text-vetgreen-600">{formatCurrency(product.sale_price)}</span>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* Desktop View (Table) */}
+                        <div className="hidden md:block overflow-x-auto">
                             <table className="w-full">
                                 <thead>
                                     <tr className="border-b bg-muted/30">
