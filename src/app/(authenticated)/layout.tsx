@@ -34,10 +34,10 @@ export default function AuthenticatedLayout({
             <main
                 className={cn(
                     'pt-16 transition-all duration-300 min-h-screen',
-                    isCollapsed ? 'pl-[68px]' : 'pl-[260px]'
+                    isCollapsed ? 'md:pl-[68px]' : 'md:pl-[260px]'
                 )}
             >
-                <div className="p-6">{children}</div>
+                <div className="p-4 md:p-6">{children}</div>
             </main>
         </div>
     );

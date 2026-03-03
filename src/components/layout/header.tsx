@@ -9,6 +9,7 @@ import {
     Sun,
     Moon,
     User,
+    Menu,
     ChevronDown,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -31,7 +32,7 @@ import { useTheme } from 'next-themes';
 export function Header() {
     const { profile } = useAuthStore();
     const { unreadCount, notifications } = useNotificationStore();
-    const { isCollapsed } = useSidebarStore();
+    const { isCollapsed, isMobileOpen, setMobileOpen } = useSidebarStore();
     const { theme, setTheme } = useTheme();
 
     const handleLogout = useCallback(() => {
@@ -59,21 +60,35 @@ export function Header() {
         <header
             className={cn(
                 'fixed top-0 right-0 z-30 h-16 border-b bg-background/80 backdrop-blur-xl transition-all duration-300',
-                isCollapsed ? 'left-[68px]' : 'left-[260px]'
+                isCollapsed ? 'md:left-[68px]' : 'md:left-[260px]',
+                'left-0'
             )}
         >
-            <div className="flex h-full items-center justify-between px-6">
-                {/* Global Search */}
-                <button
-                    onClick={() => document.dispatchEvent(new CustomEvent('open-command-palette'))}
-                    className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted w-[320px]"
-                >
-                    <Search className="h-4 w-4" />
-                    <span>Buscar pacientes, tutores, citas...</span>
-                    <kbd className="ml-auto pointer-events-none hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
-                        <span className="text-xs">Ctrl</span>K
-                    </kbd>
-                </button>
+            <div className="flex h-full items-center justify-between px-4 md:px-6">
+                <div className="flex flex-1 items-center gap-2 md:gap-4 md:flex-none">
+                    {/* Mobile Menu Toggle */}
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="md:hidden shrink-0"
+                        onClick={() => setMobileOpen(!isMobileOpen)}
+                    >
+                        <Menu className="h-5 w-5" />
+                        <span className="sr-only">Menú</span>
+                    </Button>
+
+                    {/* Global Search */}
+                    <button
+                        onClick={() => document.dispatchEvent(new CustomEvent('open-command-palette'))}
+                        className="flex flex-1 items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted md:w-[320px] w-full"
+                    >
+                        <Search className="h-4 w-4 shrink-0" />
+                        <span className="truncate text-left flex-1 md:flex-none">Buscar pacientes, tutores, citas...</span>
+                        <kbd className="ml-auto pointer-events-none hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex shrink-0">
+                            <span className="text-xs">Ctrl</span>K
+                        </kbd>
+                    </button>
+                </div>
 
                 {/* Right side actions */}
                 <div className="flex items-center gap-3">
